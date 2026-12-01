@@ -1,0 +1,16 @@
+{
+  "name": "frontend",
+  "sourceRoot": "apps/frontend",
+  "projectType": "application",
+  "targets": {
+    "serve": { "executor": "nx:run-commands", "options": { "command": "pnpm --dir apps/frontend dev" } },
+    "build": { "executor": "nx:run-commands", "options": { "command": "pnpm --dir apps/frontend build" } },
+    "lint": { "executor": "nx:run-commands", "options": { "command": "pnpm --dir apps/frontend lint" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "pnpm --dir apps/frontend test" } },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": { "command": "pnpm --dir apps/frontend typecheck" }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+# name: Tests
+# on:
+#   workflow_call:
+#     secrets:
+#       SONAR_TOKEN:
+#         required: true
+#       INSIGHT_CENTER_BACKEND_TOKEN:
+#         required: true
+#   push:
+#     branches:
+#       - main
+#   pull_request:
+#     branches:
+#       - main
+#     types: [opened, synchronize, reopened]
+# jobs:
+#   tests:
+#     name: tests
+#     runs-on: ubuntu-latest
+#     steps:
+#       - uses: actions/checkout@v4
+#         with:
+#           fetch-depth: 0
+#       - name: Setup Python
+#         uses: actions/setup-python@v2
+#         with:
+#           python-version: 3.11  # Replace '3.x' with the desired Python version
+
+#       - name: Install dependencies #if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
+#         run: |     
+#           apt-get update && apt-get install -y git   
+#           python -m pip install --upgrade pip
+#           pip install flake8 pytest pytest-cov
+#           git config --global url."https://${{secrets.INSIGHT_CENTER_BACKEND_TOKEN}}@github".insteadOf https://github
+#           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi              
+
+
+#       - name: Run pytest
+#         run: | 
+#           pytest --cov=app --cov-report=xml --cov-branch
+      
+#       - name: SonarCloud Scan
+#         uses: SonarSource/sonarcloud-github-action@master
+#         env:
+#           #GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Needed to get PR information, if any
+#           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

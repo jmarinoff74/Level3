@@ -1,0 +1,4 @@
+interface:
+  display_name: "Central Reporting PR Gate"
+  short_description: "Review Central Reporting changes before merge."
+  default_prompt: "Use $central-reporting-pr-gate to review this Central Reporting change before merge."

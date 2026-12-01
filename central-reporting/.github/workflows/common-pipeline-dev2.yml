@@ -1,0 +1,44 @@
+name: common-pipeline-dev2
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request: 
+    branches:
+      - main
+    types: [opened, synchronize, reopened]         
+jobs:
+  validate-ticket-number-jira:
+    if: ${{ github.event_name == 'pull_request' && github.event.action != 'workflow_dispatch' }}
+    uses: oneTakeda/insight-center-dev-common-pipeline/.github/workflows/jira-validate.yml@main
+    secrets:
+      JIRA_SERVER: ${{ secrets.JIRA_SERVER }}
+      JIRA_USER: ${{ secrets.JIRA_USER }}
+      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+    with:
+      EXECUTE_JIRA_VALIDATION: false
+  Build-Deploy:
+    if: >
+      (github.event_name == 'push' ) ||
+      (github.event_name == 'workflow_dispatch')
+    uses: oneTakeda/insight-center-dev-common-pipeline/.github/workflows/common-dev.yml@main
+    secrets:
+      INSIGHT_CENTER_BACKEND_JFROG_USER: ${{ secrets.INSIGHT_CENTER_BACKEND_JFROG_USER }}
+      INSIGHT_CENTER_BACKEND_JFROG_TOKEN: ${{ secrets.INSIGHT_CENTER_BACKEND_JFROG_TOKEN }}
+      INSIGHT_CENTER_BACKEND_TOKEN: ${{ secrets.INSIGHT_CENTER_BACKEND_TOKEN }}
+    with:
+      ENV: DEV2
+      DEFAULT_BRANCH: main
+      SERVICE: ${{ vars.SERVICE }}
+      PORT: ${{ vars.PORT }}
+      EXCUTE_CHECKOUT: true
+      EXCUTE_TALISMAN: true
+      EXCUTE_BUILD_IMAGE: true
+      EXCUTE_TRIVY_INSTALL: true
+      EXCUTE_TRIVY_SCAN: true
+      EXCUTE_COMPONENT: true
+      EXCUTE_JFROG_LOGIN: true
+      EXCUTE_PUSH_IMAGE: true
+      EXCUTE_TRIGGER: true
+      EXCUTE_STATUS_CHECK: true

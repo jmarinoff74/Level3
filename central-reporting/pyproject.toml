@@ -1,0 +1,75 @@
+[project]
+name = "agentic-central-reporting-workspace"
+version = "0.1.0"
+description = "Nx-orchestrated workspace for the Central Reporting proof of concept"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv.workspace]
+members = [
+  "apps/agent-orchestrator",
+  "apps/mcp-services",
+  "packages/python/platform-core",
+  "domains/*",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0.0",
+  "pytest-cov>=5.0.0",
+  "pyright>=1.1.400",
+  "ruff>=0.11.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = [
+  "apps/agent-orchestrator/tests",
+  "apps/mcp-services/tests",
+  "packages/python/platform-core/tests",
+  "domains/bridge-datasets/tests",
+  "domains/dbx/tests",
+  "domains/gsq-leadership/tests",
+  "domains/gsq-quality/tests",
+  "domains/l3/tests",
+  "domains/metriqhub/tests",
+  "domains/po-adh/tests",
+  "domains/rieti-pisa/tests",
+]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
+reportMissingImports = "none"
+# The migrated source predates static typing. Retain import/syntax checking in
+# the POC, while leaving data-frame and dynamic SDK typing hardening for the
+# productionization phase.
+reportArgumentType = "none"
+reportAttributeAccessIssue = "none"
+reportCallIssue = "none"
+reportOperatorIssue = "none"
+# sqlglot.expressions.Expression is a real, stable public symbol (verified at
+# runtime) that the library simply doesn't list in its module __all__ —
+# pyright's private-import heuristic false-positives on it.
+reportPrivateImportUsage = "none"
+
+[tool.deptry]
+# Workspace members are first-party, not undeclared third-party imports, and
+# the pre-existing test suite is not part of the dependency contract. Without
+# this, deptry reported 605 findings that were almost entirely noise. What
+# remains are genuine undeclared runtime dependencies worth fixing.
+known_first_party = [
+  "central_reporting_core",
+  "central_reporting_agent",
+  "central_reporting_mcp",
+  "central_reporting_domain_po_adh",
+  "central_reporting_domain_dbx",
+  "central_reporting_domain_bridge",
+  "central_reporting_domain_metriqhub",
+  "central_reporting_domain_gsq_leadership",
+  "central_reporting_domain_rieti_pisa",
+]
+extend_exclude = ["^.*/tests/.*$", "^tools/.*$"]

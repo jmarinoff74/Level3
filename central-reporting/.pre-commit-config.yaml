@@ -1,0 +1,11 @@
+# The Pre-commit checks CI job expects this file; it was never committed, so
+# the job has only ever reported "is not a file". Mirrors what CI already
+# enforces (ruff lint + format) rather than introducing new rules, so it can
+# pass today and adding a hook stays a deliberate act.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.21
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format

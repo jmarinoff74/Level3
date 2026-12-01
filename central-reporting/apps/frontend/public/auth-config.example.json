@@ -1,0 +1,7 @@
+{
+  "entraClientId": "replace-with-the-entra-spa-client-id",
+  "entraTenantId": "replace-with-the-entra-tenant-id",
+  "entraApiAppId": "api://replace-with-the-entra-api-app-id",
+  "redirectUri": "http://localhost:3000/login/callback",
+  "loginScopes": ["openid", "profile", "email"]
+}

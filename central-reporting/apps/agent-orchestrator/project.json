@@ -1,0 +1,13 @@
+{
+  "name": "agent-orchestrator",
+  "sourceRoot": "apps/agent-orchestrator/src",
+  "projectType": "application",
+  "implicitDependencies": ["platform-core"],
+  "targets": {
+    "serve": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages python -m central_reporting_agent.dev_server" } },
+    "build": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages python -m compileall -q apps/agent-orchestrator/src" } },
+    "lint": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages --group dev ruff check apps/agent-orchestrator/src && uv run --all-packages python tools/python/check_pg_bridge_isolation.py && uv run --all-packages python tools/python/check_domain_isolation.py" } },
+    "typecheck": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages --group dev pyright apps/agent-orchestrator/src" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages --group dev pytest apps/agent-orchestrator/tests" } }
+  }
+}

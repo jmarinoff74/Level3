@@ -1,0 +1,41 @@
+# General
+.git
+.github
+.gitignore
+.dockerignore
+.DS_Store
+__pycache__
+*.py[cod]
+
+# Local environments and secrets — env/config/creds must never enter an image.
+.env
+.env.*
+.venv
+config/takgen.local.json
+
+# Client-specific runtime content — mounted at deploy time, never baked.
+context_library/
+var/
+/data/demo/
+data/*.db*
+data/*.sqlite*
+uploads/
+
+# Node / frontend build outputs (rebuilt inside the image).
+node_modules
+apps/frontend/node_modules
+apps/frontend/.next
+apps/frontend/out
+
+# Dev-only artifacts
+.nx
+.pytest_cache
+.ruff_cache
+dist
+build
+docs/requirements/
+tools/lambda-db-bridge/
+tests/
+apps/agent-orchestrator/tests/
+apps/mcp-services/tests/
+packages/python/platform-core/tests/

@@ -1,0 +1,76 @@
+name: dependency-audit
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+      - release/**
+
+jobs:
+  dependency-audit-runtime:
+    name: dependency-audit-runtime
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.9.18'
+      - name: Verify uv lockfiles are current
+        run: |
+          uv lock --locked
+          uv lock --locked
+          if [ -f business_rule_engine/pyproject.toml ]; then
+            (cd business_rule_engine && uv lock --locked)
+            (cd business_rule_engine && uv lock --locked)
+            uv lock --locked
+          else
+            uv lock --locked
+          fi
+      - name: Configure git for private deps
+        run: git config --global url."https://${{ secrets.INSIGHT_CENTER_BACKEND_TOKEN }}@github.com/".insteadOf "https://github.com/"
+      - name: Audit runtime lock
+        run: |
+          python scripts/audit_runtime.py
+
+  dependency-audit-dev:
+    name: dependency-audit-dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.9.18'
+      - name: Configure git for private deps
+        run: git config --global url."https://${{ secrets.INSIGHT_CENTER_BACKEND_TOKEN }}@github.com/".insteadOf "https://github.com/"
+      - name: Audit dev lock
+        run: |
+          python scripts/audit_dev.py
+
+  deptry:
+    name: deptry-dependency-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.9.18'
+      - name: Configure git for private deps
+        run: git config --global url."https://${{ secrets.INSIGHT_CENTER_BACKEND_TOKEN }}@github.com/".insteadOf "https://github.com/"
+      - name: Run deptry
+        run: |
+          uv sync --frozen --all-groups
+          uv run deptry .

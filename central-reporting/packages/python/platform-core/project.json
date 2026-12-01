@@ -1,0 +1,11 @@
+{
+  "name": "platform-core",
+  "sourceRoot": "packages/python/platform-core/src",
+  "projectType": "library",
+  "targets": {
+    "build": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages python -m compileall -q packages/python/platform-core/src" } },
+    "lint": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages --group dev ruff check packages/python/platform-core/src" } },
+    "typecheck": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages --group dev pyright packages/python/platform-core/src" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages --group dev pytest packages/python/platform-core/tests" } }
+  }
+}

@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon.weather.sun-light" clip-path="url(#clip0_0_1289)">
+<path id="Vector" d="M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#34373F"/>
+<path id="Vector_2" d="M22 12H23" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#34373F"/>
+<path id="Vector_3" d="M12 2V1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#34373F"/>
+<path id="Vector_4" d="M12 23V22" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#34373F"/>
+<path id="Vector_5" d="M20 20L19 19" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#34373F"/>
+<path id="Vector_6" d="M20 4L19 5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#34373F"/>
+<path id="Vector_7" d="M4 20L5 19" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#34373F"/>
+<path id="Vector_8" d="M4 4L5 5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#34373F"/>
+<path id="Vector_9" d="M1 12H2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#34373F"/>
+</g>
+<defs>
+<clipPath id="clip0_0_1289">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>

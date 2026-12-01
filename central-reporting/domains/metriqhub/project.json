@@ -1,0 +1,12 @@
+{
+  "name": "domain-metriqhub",
+  "sourceRoot": "domains/metriqhub/src",
+  "projectType": "library",
+  "implicitDependencies": ["agent-orchestrator"],
+  "targets": {
+    "build": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages python -m compileall -q domains/metriqhub/src" } },
+    "lint": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages --group dev ruff check domains/metriqhub/src" } },
+    "typecheck": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages --group dev pyright domains/metriqhub/src" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages --group dev pytest domains/metriqhub/tests" } }
+  }
+}

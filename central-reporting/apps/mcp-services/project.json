@@ -1,0 +1,13 @@
+{
+  "name": "mcp-services",
+  "sourceRoot": "apps/mcp-services/src",
+  "projectType": "application",
+  "implicitDependencies": ["platform-core"],
+  "targets": {
+    "serve-metric": { "executor": "nx:run-commands", "options": { "command": "uv run --project apps/mcp-services python -m central_reporting_mcp.metric_server" } },
+    "build": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages python -m compileall -q apps/mcp-services/src" } },
+    "lint": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages --group dev ruff check apps/mcp-services/src" } },
+    "typecheck": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages --group dev pyright apps/mcp-services/src" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "uv run --all-packages --group dev pytest apps/mcp-services/tests" } }
+  }
+}

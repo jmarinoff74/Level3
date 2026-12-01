@@ -1,0 +1,26 @@
+{
+  "appName": "takOS Central Reporting",
+  "productTitle": "Central Reporting",
+  "dataSourceLabel": "Metric Warehouse",
+  "sourceSystemLabel": "Configured Source",
+  "businessUnitLabel": "Operations",
+  "warehouseLabel": "Configured Warehouse",
+  "sourceFilterLabel": "",
+  "defaultFeaturedMetric": "",
+  "defaultOpu": "",
+  "leaderboardMetrics": [],
+  "lowerIsBetterMetrics": [],
+  "demoPrompts": [
+    {
+      "label": "Latest posture",
+      "prompt": "Summarise the latest metric posture by category and flag the largest gaps.",
+      "icon": "lucide:gauge"
+    }
+  ],
+  "dashboardTemplates": [],
+  "loginFallbackRows": [],
+  "seedFiles": {
+    "refMetric": "ref_metric.tsv",
+    "txnMetric": "txn_metric_dtl.tsv"
+  }
+}

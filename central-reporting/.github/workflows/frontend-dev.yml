@@ -1,0 +1,203 @@
+name: Frontend-deploy
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/frontend/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/frontend-dev.yml'
+
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  sonar-test:
+    if: github.event_name == 'pull_request'
+    uses: oneTakeda/insight-center-dev-common-pipeline/.github/workflows/tests-FE.yml@main
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      INSIGHT_CENTER_JFROG_TOKEN: ${{ secrets.INSIGHT_CENTER_JFROG_TOKEN }}
+    with:
+      SERVICE_REPO: insight-center-agentic-central-reporting
+      FE_SERVICE_NAME: cr_poc
+      EXECUTE_YARN: false
+      EXECUTE_SONAR: false
+
+  # Validate the static export on PRs and publish that same build on main.
+  # Skip version-only commits produced by the former shared deploy workflow.
+  frontend-build:
+    if: >-
+      !contains(github.event.head_commit.message, '[skip-ci]') && (
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') )
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build frontend
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
+          NEXT_PUBLIC_CHATKIT_DOMAIN_KEY: ${{ vars.NEXT_PUBLIC_CHATKIT_DOMAIN_KEY }}
+          NEXT_PUBLIC_API_TIMEOUT_MS: ${{ vars.NEXT_PUBLIC_API_TIMEOUT_MS }}
+        run: pnpm --dir apps/frontend build
+      - name: Verify frontend build
+        run: test -f apps/frontend/out/index.html
+      - name: Upload the dev2 build
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev2-dist
+          path: apps/frontend/out/
+          if-no-files-found: error
+          retention-days: 1
+
+  # Publish directly to the bucket serving metriqhub-dev.
+  deploy-metriqhub-dev:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: frontend-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: us-east-1
+      AWS_ROLE_ARN: arn:aws:iam::760218684324:role/dev-github-githubcd-role
+      DEPLOY_BUCKET: tec-dev-usvga-93479-mh-dev-01
+      S3_FOLDER: pic-central-reporting
+    steps:
+      - name: Download the dev2 build
+        uses: actions/download-artifact@v4
+        with:
+          name: dev2-dist
+          path: dist
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@254c19bd240aabef8777f48595e9d2d7b972184b # v6.2.1
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Upload to the metriqhub-dev bucket
+        run: |
+          set -euo pipefail
+          test -f dist/index.html || { echo "::error::dev2-dist has no index.html"; exit 1; }
+          aws s3 cp dist "s3://${DEPLOY_BUCKET}/${S3_FOLDER}" --recursive --only-show-errors
+          echo "Published https://metriqhub-dev.man.aws.takeda.io/${S3_FOLDER}/index.html"
+
+  # Deliver the browser-facing Entra runtime config.
+  #
+  # apps/frontend/public/auth-config.json is deliberately not in git
+  # (.gitignore:31), so the static export never contains it — only
+  # auth-config.example.json ships. Without this job the deployed app fetches
+  # /pic-central-reporting/auth-config.json, gets a 404, and lib/auth.ts throws
+  # -> status "configuration-error" -> the sign-in button stays disabled.
+  #
+  # Keep the environment-scoped config out of the frontend build artifact
+  # and upload it directly from stdin.
+  # Two deliberate divergences from takOS:
+  #   - takOS hard-fails on a missing secret. This skips with a warning instead,
+  #     so merging before the secret exists cannot turn a green deploy red.
+  #   - no appVersion injection: takOS's shell reads config.json appVersion, our
+  #     frontend has no equivalent field.
+  #   - no `--sse AES256`. takOS passes it, but this bucket's default
+  #     encryption is aws:kms (alias/TEC-MH-DEV), the key the metriqhub-dev
+  #     distribution is allowed to decrypt, so the bucket default is left to apply.
+  deploy-auth-config:
+    needs: deploy-metriqhub-dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Scopes CR_POC_RUNTIME_CONFIG_JSON. Verified to carry no protection rules
+    # and no deployment branch policy, so this adds no approval gate.
+    environment: dev2
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: us-east-1
+      # Same role and bucket as deploy-metriqhub-dev; neither is a secret.
+      AWS_ROLE_ARN: arn:aws:iam::760218684324:role/dev-github-githubcd-role
+      DEPLOY_BUCKET: tec-dev-usvga-93479-mh-dev-01
+      S3_FOLDER: pic-central-reporting
+      RUNTIME_CONFIG_JSON: ${{ secrets.CR_POC_RUNTIME_CONFIG_JSON }}
+    steps:
+      - name: Validate runtime config
+        id: target
+        run: |
+          set -euo pipefail
+
+          if [ -z "${RUNTIME_CONFIG_JSON:-}" ]; then
+            echo "::warning::CR_POC_RUNTIME_CONFIG_JSON is not set on the 'dev2' environment - skipping auth-config.json upload. Sign-in will report a configuration error until it is created."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Verbatim from takOS (deploy.yml:841). This object is fetched by the
+          # browser, so an Entra client/tenant id is fine but a client SECRET
+          # must never be published here.
+          reject_secret_like_keys() {
+            secret_like_paths="$(printf '%s' "$2" | jq -r '
+              def secretish:
+                test("(^|[_-])(token|password|secret)([_-]|$)"; "i")
+                or test("^(privateKey|clientSecret|apiKey)$"; "i");
+              [ paths | select(length > 0) | select(.[-1] | type == "string")
+                | select(.[-1] | secretish) | map(tostring) | join(".") ][]')"
+            if [ -n "${secret_like_paths}" ]; then
+              echo "::error::Runtime config for $1 is browser-public and must not contain secret-like keys:"
+              printf '%s\n' "${secret_like_paths}" | sed 's/^/  - /'; exit 1
+            fi
+          }
+
+          printf '%s' "${RUNTIME_CONFIG_JSON}" | jq -e 'type == "object"' >/dev/null \
+            || { echo "::error::CR_POC_RUNTIME_CONFIG_JSON must be a JSON object"; exit 1; }
+
+          reject_secret_like_keys "cr_poc" "${RUNTIME_CONFIG_JSON}"
+
+          # Same condition as configError() in apps/frontend/lib/auth.ts, so a
+          # config that would land the app in "configuration-error" fails here
+          # instead of being published.
+          printf '%s' "${RUNTIME_CONFIG_JSON}" | jq -e '
+            .mode == "disabled"
+            or ((.entraClientId // "") != "" and (.entraTenantId // "") != ""
+                and (.entraApiAppId // "") != "")' >/dev/null \
+            || { echo "::error::Runtime config needs entraClientId, entraTenantId and entraApiAppId (or mode=disabled)"; exit 1; }
+
+          echo "present=true" >> "$GITHUB_OUTPUT"
+
+      - name: Configure AWS credentials
+        if: steps.target.outputs.present == 'true'
+        uses: aws-actions/configure-aws-credentials@254c19bd240aabef8777f48595e9d2d7b972184b # v6.2.1
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Upload auth-config.json to the app prefix
+        if: steps.target.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          printf '%s' "${RUNTIME_CONFIG_JSON}" \
+            | jq -c . \
+            | aws s3 cp - "s3://${DEPLOY_BUCKET}/${S3_FOLDER}/auth-config.json" \
+              --content-type "application/json" \
+              --cache-control "no-cache, no-store, must-revalidate"
+          echo "Published s3://${DEPLOY_BUCKET}/${S3_FOLDER}/auth-config.json"

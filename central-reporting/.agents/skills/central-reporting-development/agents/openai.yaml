@@ -1,0 +1,4 @@
+interface:
+  display_name: "Central Reporting Development"
+  short_description: "Build safely across the Central Reporting monorepo."
+  default_prompt: "Use $central-reporting-development to implement this Central Reporting change."

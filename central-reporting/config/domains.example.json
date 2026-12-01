@@ -1,0 +1,59 @@
+{
+  "_comment": [
+    "Copy to config/domains.json to add MCP-backed data domains with no code.",
+    "Each entry becomes a DataDomain: its tools reach the agent, its assistant",
+    "appears in the composer, and its skill markdown joins the system prompt.",
+    "An id that a domains/ package already registers replaces that package's",
+    "registration, so this file can also retarget or re-label a built-in.",
+    "Set \"enabled\": false on an entry to switch a domain off entirely — its",
+    "tools, assistant, skill, datasets and app-rail entry all disappear. Such",
+    "an entry needs nothing but the id: {\"id\": \"metriqhub\", \"enabled\": false}.",
+    "An entry may also carry an \"app\" object (id/label/shortLabel/home) to",
+    "contribute its own entry to the frontend application rail.",
+    "With CONFIGCAT_SDK_KEY set, a ConfigCat flag overrides \"enabled\" live in",
+    "either direction; \"flag_key\" pins its key instead of deriving",
+    "is<AppLabel>Enabled (e.g. \"MetriqHub\" -> \"isMetriqHubEnabled\").",
+    "See docs/architecture/capability-framework.md."
+  ],
+  "domains": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "order": 50,
+      "mcp": {
+        "server_name": "github-mcp",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "url_env": ["MCP_GITHUB_URL"],
+        "token_env": "GITHUB_MCP_TOKEN"
+      },
+      "skill_path": "domains/github.md",
+      "steering": "The user selected the GitHub assistant: answer from the GitHub MCP tools (repositories, commits, pull requests, issues, contributors). Never guess counts — query, then report what the tool returned.",
+      "assistant": {
+        "id": "github",
+        "label": "GitHub Analytics",
+        "shortLabel": "GitHub",
+        "icon": "lucide:git-branch",
+        "placeholder": "Ask about contributions, pull requests, review load…",
+        "greeting": "GitHub assistant — ask about contribution activity, pull requests, review load and issue throughput.",
+        "prompts": [
+          {
+            "label": "Contributions over time",
+            "prompt": "Chart commits per week for this repository over the last 6 months and call out the busiest and quietest stretches.",
+            "icon": "lucide:line-chart"
+          },
+          {
+            "label": "Top contributors",
+            "prompt": "Show the top contributors by commits in the last quarter as a table, with their share of the total.",
+            "icon": "lucide:users"
+          },
+          {
+            "label": "Review load",
+            "prompt": "Who is carrying the pull-request review load right now? Show open PRs by reviewer and how long each has been waiting.",
+            "icon": "lucide:git-pull-request"
+          }
+        ],
+        "voiceContext": "The user selected the GitHub assistant: questions are about repository activity from the GitHub MCP — commits, pull requests, issues, contributors — not about Takeda warehouse metrics."
+      }
+    }
+  ]
+}

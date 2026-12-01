@@ -1,0 +1,20 @@
+name: cron-schedular
+
+on:
+  #schedule:
+  #  - cron: '0 0 * * 1'  # Every Monday at Midnight
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sonar-test:
+    uses: oneTakeda/insight-center-dev-common-pipeline/.github/workflows/tests.yml@main
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      INSIGHT_CENTER_BACKEND_TOKEN: ${{ secrets.INSIGHT_CENTER_BACKEND_TOKEN }}
+    with:
+      EXECUTE_PYTEST: false
+      EXECUTE_SONAR: true
+      

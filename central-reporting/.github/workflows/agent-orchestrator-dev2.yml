@@ -1,0 +1,36 @@
+name: agent-orchestrator-dev2
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/agent-orchestrator/**'
+      # The app imports central_reporting_core from platform-core, so a change
+      # there must rebuild the image too — otherwise the running container keeps
+      # a stale copy of the shared package until an unrelated app change lands.
+      - 'packages/python/platform-core/**'
+      - 'domains/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/agent-orchestrator-dev2.yml'
+  workflow_dispatch:
+
+jobs:
+  Build:
+    uses: oneTakeda/insight-center-dev-common-pipeline/.github/workflows/common-dev-mono.yml@main
+    with:
+      DEFAULT_BRANCH: main
+      ENV: dev2
+      SERVICE: cr_poc
+      PATH: apps/agent-orchestrator/Dockerfile
+      EXCUTE_CHECKOUT: true
+      EXCUTE_BUILD_IMAGE: true
+      EXCUTE_TRIVY_INSTALL: true
+      EXCUTE_TRIVY_SCAN: true
+      EXCUTE_COMPONENT: false
+      EXCUTE_JFROG_LOGIN: true
+      EXCUTE_PUSH_IMAGE: true
+      EXCUTE_TRIGGER: true
+      EXCUTE_STATUS_CHECK: false
+    secrets: inherit

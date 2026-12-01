@@ -1,0 +1,33 @@
+/* Shared by QC content, its application rail and persistent chat. */
+.palette {
+  --qc-accent:#e1242a; --qc-action:#e1242a; --qc-on-accent:#fff; --qc-muted:#716c6c;
+  --qc-selection:color-mix(in srgb,var(--qc-accent) 7%,var(--surface));
+  --ink:#fff; --ink-soft:#f3f6fa; --surface:#fff; --surface-hi:#f3f6fa; --bone:#242424;
+  --bone-soft:#454343; --muted:#716c6c; --muted-hi:#626776; --line:#d9e2ec; --line-hi:#c8d3e1;
+  --coral:#e1242a; --mint:#207345; --amber:#a76308;
+  --qc-link:#286bd2; --qc-avatar-bg:#e8eef8; --qc-avatar-text:#3867b0;
+  --ink-deep:#e7edf5; --surface-soft:#f3f6fa;
+}
+:global(html:not([data-theme="light"])) .palette {
+  /* takOS #3440: neutral black surfaces; brand text and action fills have
+     separate tokens so a readable label never becomes a pastel button. */
+  --qc-accent:#ffc5c6; --qc-action:#e1242a; --qc-on-accent:#fff; --qc-muted:#a1a4ac;
+  --qc-selection:#450a0a;
+  --ink:#000; --ink-soft:#000; --surface:#000; --surface-hi:#1c1c1e; --bone:#fff;
+  --bone-soft:#cbcbcb; --muted:#a1a4ac; --muted-hi:#cbcbcb; --line:#333; --line-hi:#454343;
+  --coral:#ffc5c6; --mint:#acddac; --amber:#e8cb58;
+  --qc-link:#a8cbff; --qc-avatar-bg:#450a0a; --qc-avatar-text:#ffc5c6;
+  --ink-deep:#000; --surface-soft:#1c1c1e;
+}
+.chat { color:var(--bone); font-family:var(--font-qc),"Open Sans",sans-serif; }
+.chat :global(.font-display-stand) { font-family:var(--font-qc),"Open Sans",sans-serif; font-weight:600; letter-spacing:0; }
+.chat :global(.kicker-mint), .chat [aria-pressed="true"] { color:var(--qc-accent); }
+.chat :global(.ring-mint) { box-shadow:0 0 0 1px var(--line-hi),0 20px 64px -20px #0004; }
+.chat [data-chat-send] { background:var(--qc-action); color:var(--qc-on-accent); }
+.chat [data-chat-composer]:focus-within { border-color:var(--qc-accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--qc-accent) 12%,transparent); }
+.chat a[target="_blank"] { color:var(--qc-link); }
+.railSelected { color:var(--qc-accent); background:color-mix(in srgb,var(--qc-accent) 12%,transparent); }
+.railSelected:focus-visible { outline:2px solid var(--qc-accent); outline-offset:2px; }
+.railMarker { background:var(--qc-accent); }
+.railLabel { color:var(--qc-accent); }
+:global(html:not([data-theme="light"])) .railSelected { background:var(--qc-selection); }

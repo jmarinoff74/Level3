@@ -1,0 +1,4 @@
+interface:
+  display_name: "Governed DBX Data Access"
+  short_description: "Safely evolve governed read-only DBX access."
+  default_prompt: "Use $governed-dbx-data-access to make this DBX data-access change."

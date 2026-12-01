@@ -1,0 +1,60 @@
+# JavaScript / Nx
+node_modules/
+.next/
+dist/
+# next `output: "export"` build dir
+out/
+.nx/
+coverage/
+*.tsbuildinfo
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Codespace-only DB access workaround — this Lambda gateway exists solely
+# because a Codespace has no VPC network path to RDS; a real EKS deployment
+# talks to RDS directly and never needs this. Deliberately kept out of the
+# tracked codebase entirely (not just its build output) so it stays a local
+# stopgap, not permanent product code. See central_reporting_core.db's
+# lambda_bridge mode for the (small, tracked) client-side hook this talks to.
+tools/lambda-db-bridge/
+
+# Personal runbook, not project documentation.
+MIGRATION_LOCAL_SETUP.md
+
+# Local configuration and app state
+.env
+.env.local
+.env.backup-*
+.coverage
+coverage.xml
+apps/frontend/.env.local
+apps/frontend/public/auth-config.json
+config/takgen.local.json
+config/domains.json
+data/runtime/
+# Generated, versioned GSQ demo fixtures (including temporary build files).
+/data/demo/
+# Local-only SQLite state and write-ahead-log sidecars.
+data/*.db
+data/*.db-*
+data/*.sqlite*
+data/*.bak
+data/vector_store_id.txt
+# SQLite fixture/seed helpers are intentionally never versioned.
+tools/python/seed.py
+scripts/seed.py
+
+# Central Reporting reference material stays in its source repository.
+data/reference/
+
+# Internal discovery notes are retained only in local working copies.
+docs/requirements/
+context_library/
+
+# Mac
+.DS_Store

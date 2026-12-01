@@ -1,0 +1,4 @@
+interface:
+  display_name: "Central Reporting Operations"
+  short_description: "Run and validate the local Central Reporting stack."
+  default_prompt: "Use $central-reporting-operations to start and verify the local stack."

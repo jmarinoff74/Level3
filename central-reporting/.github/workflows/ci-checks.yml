@@ -1,0 +1,151 @@
+name: CI Checks
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+      - release/**
+
+permissions:
+  contents: read
+
+jobs:
+  ruff:
+    name: Ruff lint & format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.9.18"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Configure git for private deps
+        run: git config --global url."https://${{ secrets.INSIGHT_CENTER_BACKEND_TOKEN }}@github.com/".insteadOf "https://github.com/"
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Ruff format check
+        run: uv run ruff format --check .
+      - name: Ruff lint check
+        run: uv run ruff check .
+
+  deptry:
+    name: Deptry dependency check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.9.18"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Configure git for private deps
+        run: git config --global url."https://${{ secrets.INSIGHT_CENTER_BACKEND_TOKEN }}@github.com/".insteadOf "https://github.com/"
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Run deptry
+        # `uv run deptry` cannot spawn a tool that is not a project
+        # dependency; uvx fetches it. Scoped to the workspace members that
+        # declare their own dependencies — a bare `deptry .` scans the repo
+        # root, which has no dependency table of its own.
+        run: uvx deptry apps packages domains --config pyproject.toml
+
+  pyright:
+    name: Pyright type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.9.18"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Configure git for private deps
+        run: git config --global url."https://${{ secrets.INSIGHT_CENTER_BACKEND_TOKEN }}@github.com/".insteadOf "https://github.com/"
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Run pyright
+        # Scope matches the projects' own typecheck targets (project.json) and
+        # the deferred-typing note in pyproject.toml: source is checked, the
+        # pre-existing test suite is not. Bare `uv run pyright` also checked
+        # tests, which is why this job had never passed.
+        run: uv run pyright apps/agent-orchestrator/src apps/mcp-services/src packages/python/platform-core/src domains tools
+
+  test:
+    name: Pytest with coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.9.18"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Configure git for private deps
+        run: git config --global url."https://${{ secrets.INSIGHT_CENTER_BACKEND_TOKEN }}@github.com/".insteadOf "https://github.com/"
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Run tests with coverage
+        # `--cov=app` measured a package that does not exist in this
+        # repository, and pytest-cov was never declared, so this step failed
+        # to parse its own arguments and never measured anything. Threshold
+        # left at 80 deliberately: actual coverage is 68%, which is a gap to
+        # close with tests, not by lowering the bar.
+        run: |
+          uv run --group dev pytest \
+            --cov=apps/agent-orchestrator/src \
+            --cov=apps/mcp-services/src \
+            --cov=packages/python/platform-core/src \
+            --cov=domains \
+            --cov-report=term-missing \
+            --cov-report=xml:coverage.xml \
+            --cov-branch \
+            --cov-fail-under=80
+      - name: Upload coverage artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.xml
+
+  pre-commit:
+    name: Pre-commit checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.9.18"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Configure git for private deps
+        run: git config --global url."https://${{ secrets.INSIGHT_CENTER_BACKEND_TOKEN }}@github.com/".insteadOf "https://github.com/"
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Run pre-commit
+        run: uv run --with pre-commit pre-commit run --all-files --show-diff-on-failure
+
+  sonar:
+    name: Sonar scan
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download coverage artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-report
+      - name: Sonar scan
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io

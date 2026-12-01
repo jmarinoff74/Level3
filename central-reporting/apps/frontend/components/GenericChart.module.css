@@ -1,0 +1,60 @@
+.host {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Highcharts appends its data table beside the chart. Keep it inside the
+   fixed-height panel, with a separate toolbar that never scrolls away. */
+.host :global(.highcharts-data-table) {
+  position: absolute;
+  inset: 38px 0 0;
+  z-index: 2;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--ink-soft);
+  color: var(--bone);
+  font-size: 12px;
+}
+
+.host :global(.highcharts-data-table table) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.host :global(.highcharts-data-table th),
+.host :global(.highcharts-data-table td) {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-hi);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.host :global(.highcharts-data-table thead) {
+  position: sticky;
+  top: 0;
+  background: var(--ink-soft);
+}
+
+.tableToolbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background: var(--ink-soft);
+  color: var(--bone);
+  font-size: 12px;
+  border-bottom: 1px solid var(--line-hi);
+}
+
+.tableToolbar button {
+  color: var(--mint);
+  text-decoration: underline;
+}

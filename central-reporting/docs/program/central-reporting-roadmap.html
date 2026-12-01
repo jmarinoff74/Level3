@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central Reporting — Roadmap · front end, back end, data</title>
+<style>
+:root {
+  color-scheme: light;
+  --page:#f9f9f7; --surface:#fcfcfb; --surface-2:#f4f4f1;
+  --ink:#0b0b0b; --ink-2:#52514e; --ink-3:#898781;
+  --line:#e1e0d9; --border:rgba(11,11,11,0.10);
+  --blue:#2a78d6; --blue-wash:rgba(42,120,214,0.06); --blue-450:#2a78d6; --blue-600:#184f95;
+  --orange:#eb6834; --orange-wash:rgba(235,104,52,0.06);
+  --aqua:#1baf7a; --aqua-wash:rgba(27,175,122,0.07);
+  --violet:#4a3aa7; --violet-wash:rgba(74,58,167,0.06);
+  --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  --track:#e8e7e2;
+  --shadow:0 1px 2px rgba(11,11,11,0.04), 0 10px 28px -14px rgba(11,11,11,0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --surface-2:#222220;
+    --ink:#ffffff; --ink-2:#c3c2b7; --ink-3:#898781;
+    --line:#2c2c2a; --border:rgba(255,255,255,0.10);
+    --blue:#3987e5; --blue-wash:rgba(57,135,229,0.10); --blue-450:#3987e5; --blue-600:#86b6ef;
+    --orange:#d95926; --orange-wash:rgba(217,89,38,0.10);
+    --aqua:#199e70; --aqua-wash:rgba(25,158,112,0.12);
+    --violet:#9085e9; --violet-wash:rgba(144,133,233,0.12);
+    --track:#333330;
+    --shadow:0 1px 2px rgba(0,0,0,0.5), 0 10px 28px -14px rgba(0,0,0,0.7);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page:#0d0d0d; --surface:#1a1a19; --surface-2:#222220;
+  --ink:#ffffff; --ink-2:#c3c2b7; --ink-3:#898781;
+  --line:#2c2c2a; --border:rgba(255,255,255,0.10);
+  --blue:#3987e5; --blue-wash:rgba(57,135,229,0.10); --blue-450:#3987e5; --blue-600:#86b6ef;
+  --orange:#d95926; --orange-wash:rgba(217,89,38,0.10);
+  --aqua:#199e70; --aqua-wash:rgba(25,158,112,0.12);
+  --violet:#9085e9; --violet-wash:rgba(144,133,233,0.12);
+  --track:#333330;
+  --shadow:0 1px 2px rgba(0,0,0,0.5), 0 10px 28px -14px rgba(0,0,0,0.7);
+}
+* { box-sizing:border-box; }
+html,body { margin:0; padding:0; }
+body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--page); color:var(--ink);
+  line-height:1.55; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:1080px; margin:0 auto; padding:40px 24px 100px; }
+header { position:relative; }
+.eyebrow { font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); margin:0 0 8px; }
+h1 { font-size:36px; line-height:1.12; font-weight:600; letter-spacing:-.02em; margin:0 0 14px; }
+.lede { font-size:17px; color:var(--ink-2); margin:0; max-width:70ch; }
+.lede strong { color:var(--ink); font-weight:600; }
+button.theme { position:absolute; right:0; top:4px; font:inherit; font-size:12px; font-weight:500;
+  color:var(--ink-2); background:var(--surface); border:1px solid var(--border); border-radius:8px;
+  padding:7px 12px; cursor:pointer; }
+h2 { font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3);
+  margin:56px 0 16px; padding-bottom:9px; border-bottom:1px solid var(--line); }
+h3 { font-size:17px; font-weight:600; margin:0 0 6px; letter-spacing:-.005em; }
+p { margin:0 0 12px; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; box-shadow:var(--shadow); }
+.card p:last-child { margin-bottom:0; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.three { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+@media (max-width:880px){ .two,.three { grid-template-columns:1fr; } }
+
+/* today vs target */
+.ba { border-radius:14px; padding:20px; border:1px solid var(--border); }
+.ba.old { background:var(--surface-2); }
+.ba.new { background:var(--blue-wash); border-color:var(--blue); }
+.ba .tag { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  padding:3px 8px; border-radius:999px; margin-bottom:12px; }
+.ba.old .tag { background:var(--surface); color:var(--ink-3); border:1px solid var(--border); }
+.ba.new .tag { background:var(--blue); color:#fff; }
+.chain { font-size:14.5px; font-weight:600; line-height:1.95; }
+.chain span { display:inline-block; padding:3px 9px; border-radius:7px; background:var(--surface);
+  border:1px solid var(--border); margin:0 2px 4px 0; }
+.ba.new .chain span { border-color:var(--blue); color:var(--blue); }
+.ba p { font-size:13.5px; color:var(--ink-2); margin:13px 0 0; }
+.ba p strong { color:var(--ink); }
+
+/* milestone banner */
+.mile { border-radius:14px; border:1px solid var(--blue); background:var(--blue-wash); padding:22px 24px; box-shadow:var(--shadow); }
+.mile .when { font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--blue); margin-bottom:7px; }
+.mile h3 { font-size:22px; letter-spacing:-.015em; margin-bottom:9px; }
+.mile p { font-size:14.5px; color:var(--ink-2); margin:0; max-width:78ch; }
+.mile ul { margin:13px 0 0; padding-left:19px; font-size:14px; color:var(--ink-2); columns:2; column-gap:30px; }
+.mile li { margin-bottom:5px; break-inside:avoid; }
+@media (max-width:760px){ .mile ul { columns:1; } }
+
+/* stream cards */
+.own { border-radius:13px; padding:18px; border:1px solid var(--border); background:var(--surface); box-shadow:var(--shadow); }
+.own .who { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-bottom:8px; }
+.own .what { font-size:16px; font-weight:600; margin-bottom:7px; }
+.own .detail { font-size:13.5px; color:var(--ink-2); }
+.own.fe { border-top:3px solid var(--blue); } .own.fe .who { color:var(--blue); }
+.own.be { border-top:3px solid var(--orange); } .own.be .who { color:var(--orange); }
+.own.da { border-top:3px solid var(--aqua); } .own.da .who { color:var(--aqua); }
+
+/* capability cards — the merged scope + state board */
+.caps { display:grid; gap:14px; }
+.cap { background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:18px 19px; box-shadow:var(--shadow); }
+.cap.open { background:var(--violet-wash); border-color:var(--violet); }
+.cap .top { display:flex; align-items:flex-start; gap:14px; flex-wrap:wrap; margin-bottom:4px; }
+.cap .idx { font-size:10.5px; font-weight:700; letter-spacing:.09em; color:var(--ink-3); padding-top:4px; min-width:22px; }
+.cap.open .idx { color:var(--violet); }
+.cap .hd { flex:1 1 340px; }
+.cap .hd h3 { font-size:16px; margin-bottom:3px; }
+.cap .hd .sub { font-size:13px; color:var(--ink-3); }
+.cap .flags { display:flex; gap:8px; align-items:center; padding-top:3px; flex-wrap:wrap; }
+.cap .desc { font-size:13.5px; color:var(--ink-2); margin:11px 0 0; }
+.split { display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin-top:15px; border-top:1px solid var(--line); }
+@media (max-width:880px){ .split { grid-template-columns:1fr; } }
+.split div { padding:13px 15px 3px 0; }
+.split div + div { border-left:1px solid var(--line); padding-left:16px; }
+@media (max-width:880px){ .split div + div { border-left:none; padding-left:0; border-top:1px solid var(--line); } }
+.split .lab { font-size:10.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; margin-bottom:6px; }
+.split .fe .lab { color:var(--blue); }
+.split .be .lab { color:var(--orange); }
+.split .da .lab { color:var(--aqua); }
+.split p { font-size:12.5px; color:var(--ink-2); margin:0; }
+
+/* chips & states */
+.st { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; white-space:nowrap; }
+.st .ic { font-size:12px; line-height:1; }
+.st.live { color:var(--good); }
+.st.built { color:var(--ink); } .st.built .ic { color:var(--warning); }
+.st.designed { color:var(--ink); } .st.designed .ic { color:var(--serious); }
+.st.none { color:var(--critical); }
+:root[data-theme="dark"] .st.built { color:var(--warning); }
+:root[data-theme="dark"] .st.designed { color:var(--serious); }
+.tbd { display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--ink-3); border:1px dashed var(--ink-3); border-radius:999px; padding:2px 9px; }
+.chip { display:inline-block; font-size:11px; font-weight:600; padding:2.5px 8px; border-radius:999px;
+  border:1px solid var(--border); background:var(--surface-2); color:var(--ink-2); margin-right:4px; }
+.chip.fe { background:var(--blue-wash); border-color:var(--blue); color:var(--blue); }
+.chip.be { background:var(--orange-wash); border-color:var(--orange); color:var(--orange); }
+.chip.da { background:var(--aqua-wash); border-color:var(--aqua); color:var(--aqua); }
+.chip.open { border-color:var(--violet); color:var(--violet); }
+.chip.lead { font-weight:700; }
+.legend { display:flex; flex-wrap:wrap; gap:18px; margin:10px 0 16px; font-size:12.5px; color:var(--ink-2); }
+.legend div { display:flex; align-items:center; gap:7px; }
+
+/* roadmap sequence */
+.seq { position:relative; margin-top:6px; }
+.seq::before { content:""; position:absolute; left:17px; top:14px; bottom:16px; width:2px; background:var(--line); }
+.sstep { position:relative; padding:0 0 20px 52px; }
+.sstep:last-child { padding-bottom:0; }
+.sstep .n { position:absolute; left:0; top:-1px; width:36px; height:36px; border-radius:50%;
+  background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center;
+  font-size:15px; font-weight:700; box-shadow:0 0 0 5px var(--page); }
+.sstep.maybe .n { background:var(--ink-3); }
+.sstep.data .n { background:var(--aqua); }
+.sstep .h { font-size:16.5px; font-weight:600; margin:5px 0 4px; }
+.sstep .b { font-size:13.5px; color:var(--ink-2); margin:0; }
+.sstep .sub { margin:9px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink-2); }
+.sstep .sub li { margin-bottom:5px; }
+.sstep .flag { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+  border-radius:999px; padding:2px 8px; margin-left:8px; vertical-align:2px; }
+.sstep .flag.m { border:1px solid var(--ink-3); color:var(--ink-3); }
+.sstep .flag.d { border:1px solid var(--aqua); color:var(--aqua); }
+.sstep .flag.a { border:1px solid var(--orange); color:var(--orange); }
+
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th,td { text-align:left; padding:11px 14px 11px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); padding-bottom:9px; }
+tbody tr:last-child td { border-bottom:none; }
+td.k { font-weight:600; width:36%; }
+td.o { width:22%; }
+
+.ct { border-radius:13px; padding:19px 20px; border:1px solid var(--border); background:var(--surface); box-shadow:var(--shadow); }
+.ct.a { border-top:3px solid var(--blue); }
+.ct.b { border-top:3px solid var(--aqua); }
+.ct.c { border-top:3px solid var(--orange); }
+.ct h3 { font-size:15px; }
+.ct .pair { font-size:10.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-3); margin-bottom:6px; }
+.ct ol,.ct ul { margin:11px 0 0; padding-left:19px; font-size:13.5px; color:var(--ink-2); }
+.ct li { margin-bottom:7px; }
+.ct li:last-child { margin-bottom:0; }
+.ct li strong { color:var(--ink); }
+
+.note { display:flex; gap:13px; align-items:flex-start; border-radius:12px; padding:17px 19px;
+  background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--warning); box-shadow:var(--shadow); }
+.note.info { border-left-color:var(--blue); }
+.note.good { border-left-color:var(--good); }
+.note .ic { flex:none; font-size:15px; line-height:1.5; }
+.note p { font-size:14px; margin:0 0 8px; color:var(--ink-2); }
+.note p:last-child { margin-bottom:0; }
+.note p strong { color:var(--ink); }
+.note .h { font-size:14.5px; font-weight:600; color:var(--ink); margin-bottom:5px; }
+
+.pull { border-left:3px solid var(--blue); padding:4px 0 4px 20px; margin:24px 0; font-size:17px;
+  font-weight:500; color:var(--ink); max-width:74ch; }
+.pull em { color:var(--ink-2); font-style:normal; }
+code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+  background:var(--surface-2); padding:1px 5px; border-radius:4px; }
+.muted { color:var(--ink-3); font-size:12.5px; }
+footer { margin-top:64px; padding-top:20px; border-top:1px solid var(--line); font-size:11.5px; color:var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <button class="theme" id="t">Dark mode</button>
+  <p class="eyebrow">takOS · Central Reporting · Roadmap · 11 August 2026</p>
+  <h1>One roadmap, three streams.</h1>
+  <p class="lede">A shared scaffold for the Central Reporting roadmap across <strong>front end</strong>, <strong>back end</strong> and <strong>data</strong> — the capabilities, how they split between the streams, and the sequence to October.</p>
+</header>
+
+<h2>Why we're doing this</h2>
+<div class="card">
+  <p style="font-size:15.5px;color:var(--ink-2);max-width:78ch;margin:0">Central Reporting exists because the Power BI estate has stopped scaling: <strong style="color:var(--ink)">31,416 reports, 25,279 near-unique data models, and roughly 72% of them effectively unused</strong> at an estimated <strong style="color:var(--ink)">$7.6M a year</strong> to run. The answer we have agreed is not another reporting tool. It is a single surface where the data comes to the user — exceptions arrive, the reasoning is visible, and the next action is one click away.</p>
+</div>
+
+<div class="two" style="margin-top:16px">
+  <div class="ba old">
+    <span class="tag">Today</span>
+    <div class="chain"><span>Question</span> → <span>Requirements</span> → <span>Developer</span> → <span>Report</span> → <span>User</span></div>
+    <p>Weeks per question. Someone specifies it, someone builds it, someone maintains it — and when the next question arrives it starts again. <strong>That loop is how 31,000 reports happened.</strong></p>
+  </div>
+  <div class="ba new">
+    <span class="tag">The target</span>
+    <div class="chain"><span>Question</span> → <span>Agent</span> → <span>Tool calls</span> → <span>Data product</span> → <span>Dashboard</span> → <span>Action</span></div>
+    <p>Minutes. The person asks, the agent works out what to fetch and how to lay it out, the screen assembles itself. <strong>No new report is built and no developer is in the loop.</strong></p>
+  </div>
+</div>
+
+<h2>Next milestone</h2>
+<div class="mile">
+  <div class="when">October</div>
+  <h3>Central Reporting in takOS — Pisa &amp; Rieti pilot</h3>
+  <p>The first release where real site users work in Central Reporting rather than being shown it. Pisa and Rieti are the pilot sites: a bounded population, a known report estate, and interviews already run — so we can validate that the experience is both useful and safe before widening it.</p>
+  <ul>
+    <li>takOS components &amp; designs</li>
+    <li>Persona onboarding</li>
+    <li>Source citation — evidence-first answers</li>
+    <li>Basic alert framework (email)</li>
+    <li>Postgres connector</li>
+    <li>Delta detection — scope to be confirmed</li>
+  </ul>
+</div>
+
+<div class="note info" style="margin-top:16px">
+  <span class="ic">◆</span>
+  <div>
+    <div class="h">What the pilot has to prove</div>
+    <p>Not that the technology works — the hackathon showed that. It has to prove that a Pisa or Rieti user <strong>opens Central Reporting instead of their Power BI reports</strong>, trusts the number enough to act on it, and can see where it came from. Everything in the roadmap below is ordered around making that true.</p>
+  </div>
+</div>
+
+<h2>The three streams</h2>
+<div class="three">
+  <div class="own fe">
+    <div class="who">Front end</div>
+    <div class="what">The decision experience</div>
+    <div class="detail">The widget vocabulary and the renderer. Every surface a person meets — onboarding, home, canvas, chat and voice, alerts, evidence, actions, catalogue. And every state the happy path doesn't have: stale, denied, partial, interrupted.</div>
+  </div>
+  <div class="own be">
+    <div class="who">Back end</div>
+    <div class="what">The reasoning and the rules</div>
+    <div class="detail">Orchestrator, MCP tools, agent runtime. What gets fetched, what the agent is permitted to do, exception and delta detection, persona and memory storage, permissions, action execution, audit trail.</div>
+  </div>
+  <div class="own da">
+    <div class="who">Data</div>
+    <div class="what">The trustworthy ingredients</div>
+    <div class="detail">The L3 engine and governed data products — plus the metadata, business descriptions, glossary and lineage that make the data self-describing enough for the interface to label, format and cite it.</div>
+  </div>
+</div>
+
+<div class="note good" style="margin-top:16px">
+  <span class="ic">◆</span>
+  <div><p>The short version: <strong>the back end decides what to fetch and what's allowed. Data makes it trustworthy and self-describing. The front end makes it usable, explainable and actionable.</strong> Nothing below belongs to one stream alone — which is why the split is written out capability by capability.</p></div>
+</div>
+
+<h2>The eleven capabilities — scope, state and split</h2>
+<p class="muted" style="margin-top:-6px;margin-bottom:6px">One card per capability: what it is, where it stands today, and what each stream owns inside it. <strong style="color:var(--ink-2)">Readiness is TBD throughout.</strong></p>
+<div class="legend">
+  <div><span class="st live"><span class="ic">●</span> Live</span> in production today</div>
+  <div><span class="st built"><span class="ic">◐</span> Built</span> prototype, not production</div>
+  <div><span class="st designed"><span class="ic">◇</span> Designed</span> wires or concept, no code</div>
+  <div><span class="st none"><span class="ic">○</span> Not started</span></div>
+  <div><span class="tbd">Readiness TBD</span> to be filled per stream</div>
+</div>
+
+<div class="caps">
+
+  <div class="cap">
+    <div class="top">
+      <div class="idx">01</div>
+      <div class="hd"><h3>Dashboards &amp; charts</h3><div class="sub">Line, table, 25+ chart types, drag &amp; drop layout, full configuration</div></div>
+      <div class="flags"><span class="st live"><span class="ic">●</span> Live</span><span class="tbd">Readiness TBD</span></div>
+    </div>
+    <p class="desc">The familiar starting point. Shipped in GSC Order Adherence and in daily use — the one capability that is genuinely finished, and the baseline everything else is judged against.</p>
+    <div class="split">
+      <div class="fe"><div class="lab">Front end</div><p>Renderer, chart library, grid and layout, configuration UI, export, saved-dashboard reload.</p></div>
+      <div class="be"><div class="lab">Back end</div><p>Dashboard persistence, query execution and caching, permission scoping per user.</p></div>
+      <div class="da"><div class="lab">Data</div><p>L3 serving tables behind each KPI; consistent grain, units and refresh cadence.</p></div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div class="top">
+      <div class="idx">02</div>
+      <div class="hd"><h3>Canvas — dynamic widget composition</h3><div class="sub">The agent asks for a screen; the screen assembles itself</div></div>
+      <div class="flags"><span class="st built"><span class="ic">◐</span> Built ×2</span><span class="tbd">Readiness TBD</span></div>
+    </div>
+    <p class="desc">The core mechanic of the whole architecture: the agent never draws, it emits a description of a screen and the screen renders it. Working in two codebases today on <strong>three incompatible widget vocabularies</strong> — converging them into one versioned registry is the highest-leverage step before October, because that registry is also the contract the agent generates against.</p>
+    <div class="split">
+      <div class="fe"><div class="lab">Front end</div><p>The widget registry and its version rules. Renderer, grid, drag / resize / reorder, filters, persistence format, the deterministic zero-token replay path.</p></div>
+      <div class="be"><div class="lab">Back end</div><p>Agent planning, the widget tools that generate against the registry, result identifiers so widgets bind to a fetch rather than re-query.</p></div>
+      <div class="da"><div class="lab">Data</div><p>Stable, queryable products behind every widget; predictable column names and types so a generated widget doesn't break on the next refresh.</p></div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div class="top">
+      <div class="idx">03</div>
+      <div class="hd"><h3>Chat &amp; voice</h3><div class="sub">Ask in business language; streaming answers, interruption</div></div>
+      <div class="flags"><span class="st built"><span class="ic">◐</span> Built</span><span class="tbd">Readiness TBD</span></div>
+    </div>
+    <p class="desc">Works end to end as a prototype, voice included. Needs promoting from a project-local component to a takOS-standard one. The hard part is not the transport — it is that a plain-language question only resolves correctly if the data underneath describes itself in business terms.</p>
+    <div class="split">
+      <div class="fe"><div class="lab">Front end</div><p>Chat dock and voice surface, streaming display, turn-taking, latency and thinking states, recommended questions, transcript.</p></div>
+      <div class="be"><div class="lab">Back end</div><p>Agent runtime, streaming transport, voice session tokens, tool selection, disambiguation policy, conversation state.</p></div>
+      <div class="da"><div class="lab">Data</div><p>Business glossary and semantic descriptions — the mapping from how a user says it to which column it is.</p></div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div class="top">
+      <div class="idx">04</div>
+      <div class="hd"><h3>BYOP — bring your own Power BI</h3><div class="sub">Upload a report, see coverage, map it, compare side by side</div></div>
+      <div class="flags"><span class="st built"><span class="ic">◐</span> Half built</span><span class="tbd">Readiness TBD</span></div>
+    </div>
+    <p class="desc">Further along than generally assumed on the interface side — upload, coverage preview, mapping conversation and side-by-side comparison against the original all exist today. It is the pragmatic bridge for the pilot: whatever the persona survey misses, the user's own report fills in.</p>
+    <div class="split">
+      <div class="fe"><div class="lab">Front end</div><p>Upload composer, coverage preview, mapping and measure-mapping conversation, comparison against the original, promote to dashboard.</p></div>
+      <div class="be"><div class="lab">Back end</div><p>Ingestion pipeline, parse orchestration, lineage tracing, session state, matching against what already exists.</p></div>
+      <div class="da"><div class="lab">Data</div><p>DAX and Power Query translation, target L3 product design, reuse detection so one upload doesn't create a duplicate product.</p></div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div class="top">
+      <div class="idx">05</div>
+      <div class="hd"><h3>Persona onboarding</h3><div class="sub">Teaching someone what an empty text box can do</div></div>
+      <div class="flags"><span class="st designed"><span class="ic">◇</span> Concept</span><span class="tbd">Readiness TBD</span></div>
+    </div>
+    <p class="desc"><strong>An October item and the largest single gap.</strong> A dashboard shows you its buttons; an agent shows you a blank box. It also gates everything downstream we describe as personalised — the base dashboard, the morning brief, contextual alerts and suggestions all read from the persona. Sequenced first for that reason.</p>
+    <div class="split">
+      <div class="fe"><div class="lab">Front end</div><p>Onboarding flow and survey, capability discovery, persona review / edit / consent, graceful defaults for anyone not onboarded.</p></div>
+      <div class="be"><div class="lab">Back end</div><p>Persona storage and retrieval, the onboarding agent, inference from role and site, memory policy enforcement.</p></div>
+      <div class="da"><div class="lab">Data</div><p>Report and usage metadata to seed the survey; which sources feed which reports, so a persona resolves to real tables.</p></div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div class="top">
+      <div class="idx">06</div>
+      <div class="hd"><h3>Home / Morning Brief</h3><div class="sub">"What happened overnight, what needs me today"</div></div>
+      <div class="flags"><span class="st designed"><span class="ic">◇</span> Designed</span><span class="tbd">Readiness TBD</span></div>
+    </div>
+    <p class="desc">Wires exist and a static version is demoable, but nothing is personalised yet because personas don't exist yet — so this follows onboarding rather than running beside it. Must work in both modes: a scheduled AI refresh, and a saved deterministic view with no agent in the loop.</p>
+    <div class="split">
+      <div class="fe"><div class="lab">Front end</div><p>Layout and widgets, priority feed, pinned KPIs, featured trend, deadlines, evening wrap-up.</p></div>
+      <div class="be"><div class="lab">Back end</div><p>The scheduled run that decides what to surface, the overnight delta summary, persona-driven query selection.</p></div>
+      <div class="da"><div class="lab">Data</div><p>Metrics with targets and thresholds to compare against, and a reliable "as of" so "overnight" means something.</p></div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div class="top">
+      <div class="idx">07</div>
+      <div class="hd"><h3>Alerts &amp; exception feed</h3><div class="sub">Exceptions come to the user instead of the user hunting for them</div></div>
+      <div class="flags"><span class="st none"><span class="ic">○</span> Not started</span><span class="tbd">Readiness TBD</span></div>
+    </div>
+    <p class="desc">The roadmap marks the delta-detection engine as not yet available; the October target is a basic email alert. This is the most back-end-weighted capability in the set — the interface is comparatively small, the engine is not.</p>
+    <div class="split">
+      <div class="fe"><div class="lab">Front end</div><p>Feed and inbox, triage, severity, dismiss / snooze / escalate, read state, deep-link into the widget that produced the alert.</p></div>
+      <div class="be"><div class="lab">Back end</div><p>Delta detection engine, threshold watch, scheduler, notification dispatch to email and Teams, per-user alert routing.</p></div>
+      <div class="da"><div class="lab">Data</div><p>The metric and threshold model; change history at table level so "what changed" is answerable rather than inferred.</p></div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div class="top">
+      <div class="idx">08</div>
+      <div class="hd"><h3>Actions &amp; approval</h3><div class="sub">A red KPI offers a button, not a slide</div></div>
+      <div class="flags"><span class="st none"><span class="ic">○</span> Not started</span><span class="tbd">Readiness TBD</span></div>
+    </div>
+    <p class="desc">Together with alerts, this is the agentic workflow — the loop only closes if the user can act. Five categories of action are defined in strategy, some of them GxP-consequential. The draft → review → approve → audit journey does not exist yet in any codebase, and the authority model behind it needs Quality sign-off, not just engineering.</p>
+    <div class="split">
+      <div class="fe"><div class="lab">Front end</div><p>Draft → review → adjust → send journey, approval gate presentation, who-approves display, post-action confirmation, audit visibility.</p></div>
+      <div class="be"><div class="lab">Back end</div><p>Action execution and integrations, approval enforcement that cannot be bypassed, immutable audit log, permission checks per action.</p></div>
+      <div class="da"><div class="lab">Data</div><p>Record identity and ownership — which CAPA, which work order, which approver — so an action binds to a real object.</p></div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div class="top">
+      <div class="idx">09</div>
+      <div class="hd"><h3>Lineage, trust &amp; evidence</h3><div class="sub">Source citation on every number, freshness, "show the working"</div></div>
+      <div class="flags"><span class="st designed"><span class="ic">◇</span> Designed</span><span class="tbd">Readiness TBD</span></div>
+    </div>
+    <p class="desc"><strong>An October item, not yet started, and the most data-dependent one in the set.</strong> The interface cannot cite what the data doesn't describe about itself — so the front-end work is small relative to the metadata work behind it. This is also the capability that decides whether a pilot user trusts the number enough to act.</p>
+    <div class="split">
+      <div class="fe"><div class="lab">Front end</div><p>Citation on every number, freshness and completeness indicators, lineage panel, evidence view, stale and partial-data states, where confidence appears and what it means.</p></div>
+      <div class="be"><div class="lab">Back end</div><p>Provenance passthrough on every data-bearing node, lineage retrieval API, confidence signals surfaced rather than invented.</p></div>
+      <div class="da"><div class="lab">Data</div><p>Table- and column-level descriptions, units and formats, freshness stamps, the lineage graph from source system through L1 to L3, and the business questions each table answers.</p></div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div class="top">
+      <div class="idx">10</div>
+      <div class="hd"><h3>L3 data-product catalogue</h3><div class="sub">Browse governed data products without knowing Databricks</div></div>
+      <div class="flags"><span class="st none"><span class="ic">○</span> Not started</span><span class="tbd">Readiness TBD</span></div>
+    </div>
+    <p class="desc">Data-led. The most direct interface between the streams: users see what governed products exist, and can request one that doesn't. Explicitly <em>not</em> a UI for creating L3 products — Databricks already provides that. Its value is preventing the next generation of duplication before it starts.</p>
+    <div class="split">
+      <div class="fe"><div class="lab">Front end</div><p>Browse and natural-language search, product detail view, and the request route when the needed product doesn't exist.</p></div>
+      <div class="be"><div class="lab">Back end</div><p>Catalogue API, search index, request workflow routing and status tracking.</p></div>
+      <div class="da"><div class="lab">Data</div><p>The catalogue content itself — the metadata registry, what exists and what it means, reuse and duplication detection.</p></div>
+    </div>
+  </div>
+
+  <div class="cap open">
+    <div class="top">
+      <div class="idx">11</div>
+      <div class="hd"><h3>Dashboard lifecycle &amp; retirement</h3><div class="sub">What stops the sprawl reappearing one layer down</div></div>
+      <div class="flags"><span class="st none"><span class="ic">○</span> Not started</span><span class="chip open">Owner open</span><span class="tbd">Readiness TBD</span></div>
+    </div>
+    <p class="desc">If dashboards become ten times easier to create, we should expect ten times more of them. Lifecycle policy is already defined in strategy; the mechanism for it is not, and no stream currently carries it. Inexpensive to build in now, expensive to retrofit — worth placing even if it lands after October.</p>
+    <div class="split">
+      <div class="fe"><div class="lab">Front end</div><p>Usage display per saved dashboard, duplicate flags, "no owner / no use / no certified metric" prompts, retire and re-certify journeys.</p></div>
+      <div class="be"><div class="lab">Back end</div><p>Usage telemetry capture, expiry and archival jobs, ownership records, re-certification workflow.</p></div>
+      <div class="da"><div class="lab">Data</div><p>Duplicate detection across models and metrics; which certified product a dashboard actually consumes.</p></div>
+    </div>
+  </div>
+
+</div>
+
+<h2>Roadmap to October — the sequence</h2>
+<p class="muted" style="margin-top:-6px;margin-bottom:18px">Ordered by dependency, not by preference. Each step unlocks the next, which is why onboarding comes first and lineage comes before actions are trusted.</p>
+<div class="seq">
+
+  <div class="sstep">
+    <div class="n">1</div>
+    <div class="h">Onboarding phase</div>
+    <p class="b">Everything personalised downstream reads from what we learn here. Two steps, in order:</p>
+    <ol class="sub">
+      <li><strong>Persona from survey → defines the base dashboard.</strong> A structured onboarding survey produces the persona: role, site, owned processes, watchlist, thresholds. That persona generates the user's starting dashboard rather than dropping them on a generic homepage.</li>
+      <li><strong>BYOP compensates for what the survey missed.</strong> Where the persona doesn't capture something the user actually relies on, they bring their own Power BI report and we absorb it. The survey gets us most of the way; BYOP closes the gap without another round of interviews.</li>
+    </ol>
+  </div>
+
+  <div class="sstep">
+    <div class="n">2</div>
+    <div class="h">Canvas — dynamic widget composition, plus chat &amp; voice</div>
+    <p class="b">The workspace the persona's dashboard lives in, and the way the user changes it. One converged widget registry, one renderer, chat and voice as the way to ask for something the dashboard doesn't already show.</p>
+  </div>
+
+  <div class="sstep">
+    <div class="n">3</div>
+    <div class="h">Home / Morning Brief</div>
+    <p class="b">With a persona and a canvas in place, the landing surface becomes personal: overnight changes, today's priorities, KPIs needing attention. This is the first point where a pilot user gets value without asking a question.</p>
+  </div>
+
+  <div class="sstep">
+    <div class="n">4</div>
+    <div class="h">Alerts &amp; actions <span class="flag a">Agentic workflow</span></div>
+    <p class="b">Where reporting stops being something you look at. Exceptions arrive without being asked for, and each one carries a next step — drafted, reviewed, approved, recorded. This is the capability that distinguishes Central Reporting from a better dashboard tool, and the one with the deepest back-end dependency.</p>
+  </div>
+
+  <div class="sstep">
+    <div class="n">5</div>
+    <div class="h">Lineage, trust &amp; evidence</div>
+    <p class="b">Sequenced here deliberately: an action a user doesn't trust won't be taken. Every number carries its source, freshness and the working behind it. Front-end effort is modest; the metadata behind it is the real work.</p>
+  </div>
+
+  <div class="sstep data">
+    <div class="n">6</div>
+    <div class="h">L3 data-product catalogue <span class="flag d">Data-led</span></div>
+    <p class="b">Users can see what governed products exist and request what doesn't. Runs in parallel with the rest rather than after it, since it is largely a data-stream deliverable with a light interface.</p>
+  </div>
+
+  <div class="sstep maybe">
+    <div class="n">7</div>
+    <div class="h">Dashboard lifecycle &amp; retirement <span class="flag m">Maybe</span></div>
+    <p class="b">Not required for the pilot, and a candidate to defer. Flagged here so the decision to defer is explicit — the cost of adding it later is significantly higher than adding it now, and it is the only thing preventing the sprawl from re-forming inside the new platform.</p>
+  </div>
+
+</div>
+
+<h2>The interfaces between us</h2>
+<p class="muted" style="margin-top:-6px;margin-bottom:16px">Three pairings, three contracts. These are the places where one stream cannot ship without the other having agreed something first.</p>
+<div class="three">
+  <div class="ct a">
+    <div class="pair">Front end ↔ back end</div>
+    <h3>One vocabulary, one set of states</h3>
+    <ul>
+      <li><strong>One versioned widget registry.</strong> The agent's tools generate against it; it may only emit what the registry declares. Additive within a version, bumped together when breaking.</li>
+      <li><strong>Response contract</strong> for dashboard generation and ask — shape, streaming, partial-render semantics.</li>
+      <li><strong>Provenance passthrough</strong> — a result identifier on every data-bearing node, so the interface can cite without re-querying.</li>
+      <li><strong>Every failure is a designed state, not an exception</strong> — denied, stale, timeout, gave up, partial, rate-limited. Front end specifies the states; back end returns typed errors that map to them.</li>
+      <li><strong>Two-mode guarantee</strong> — reopening a saved dashboard never invokes the agent. Deterministic and zero-cost, which is what makes this defensible for regulated content.</li>
+      <li><strong>Agent behaviour that surfaces as interface</strong> — clarifying questions, approval gates. Back end authors the policy; front end owns its presentation. Neither ships alone.</li>
+    </ul>
+  </div>
+  <div class="ct b">
+    <div class="pair">Front end ↔ data</div>
+    <h3>Data that describes itself</h3>
+    <ul>
+      <li><strong>Business description at table and column level</strong>; units, formats, precision.</li>
+      <li><strong>Freshness timestamp and completeness signal</strong> — without these there is no trust UI.</li>
+      <li><strong>Lineage references</strong> — source system → L1 → L3.</li>
+      <li><strong>Owner or steward</strong> per product.</li>
+      <li><strong>"Business questions this table answers"</strong> — already generated by the L3 engine; feeds recommended questions and natural-language search directly.</li>
+      <li><strong>Default visualisation hints</strong> — series, category or ratio.</li>
+      <li><em>As a dependency:</em> per pilot scenario, one trusted model with the fields the screen must show, described well enough that the interface can label, format and cite it without hardcoding.</li>
+    </ul>
+  </div>
+  <div class="ct c">
+    <div class="pair">Back end ↔ data</div>
+    <h3>Governed, stable, discoverable
+    </h3>
+    <ul>
+      <li><strong>Stable contracts per product</strong> — column names and types that don't move under a saved dashboard.</li>
+      <li><strong>One governed access path</strong> and how permissions resolve against it.</li>
+      <li><strong>Change signals</strong> the exception engine can subscribe to — what changed, when, at what grain.</li>
+      <li><strong>Reuse registry</strong> so a new request resolves to an existing product rather than creating another.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Capabilities we depend on but do not build</h2>
+<table>
+  <thead><tr><th>Capability</th><th>Owner</th></tr></thead>
+  <tbody>
+    <tr><td class="k">Agent orchestration, tool planning, MCP tools</td><td class="o"><span class="chip be">Back end</span></td></tr>
+    <tr><td class="k">Skill definitions, intent classification, guardrail and approval <em>enforcement</em></td><td class="o"><span class="chip be">Back end</span></td></tr>
+    <tr><td class="k">Delta / exception detection engine, schedules, notification machinery</td><td class="o"><span class="chip be">Back end</span></td></tr>
+    <tr><td class="k">Persona and memory storage, RBAC / ABAC, audit trail</td><td class="o"><span class="chip be">Back end</span></td></tr>
+    <tr><td class="k">L3 engine, data products, DAX / Power Query translation, lineage generation</td><td class="o"><span class="chip da">Data</span></td></tr>
+    <tr><td class="k">Business glossary, metadata catalogue, reuse and duplication detection</td><td class="o"><span class="chip da">Data</span></td></tr>
+    <tr><td class="k">Connectors, harvesting, EDB ingestion</td><td class="o"><span class="chip">Data ingestion</span></td></tr>
+    <tr><td class="k">KPI definitions and targets</td><td class="o"><span class="chip">Metric Hub &amp; domain teams</span></td></tr>
+    <tr><td class="k">Qlik migration, estate TCO and governance policy</td><td class="o"><span class="chip">DD&amp;T</span></td></tr>
+  </tbody>
+</table>
+
+<h2>Open items</h2>
+<div class="two">
+  <div class="card">
+    <h3>Define the October MVP line</h3>
+    <p style="font-size:14px;color:var(--ink-2)">The October release currently lists takOS components, persona onboarding, source citation, a basic alert framework and the Postgres connector. Two of those sit at zero today, and both depend on more than one stream.</p>
+    <p style="font-size:14px;color:var(--ink-2);margin:0">We need an explicit, jointly agreed line — <strong style="color:var(--ink)">what must ship for the Pisa/Rieti pilot, what is demo-only, and what moves to November</strong> — decided across the three streams rather than per stream. Without it each stream optimises for its own list and integration lands late.</p>
+  </div>
+  <div class="card">
+    <h3>Mobile — in or out?</h3>
+    <p style="font-size:14px;color:var(--ink-2)">The whole experience narrative is mobile-first: both hackathon personas are alerted on their phone before reaching a desk and begin the investigation there. Push notification and quick actions are core to the story we are telling externally.</p>
+    <p style="font-size:14px;color:var(--ink-2);margin:0">But mobile is not currently scoped, resourced or assigned. We need a decision on <strong style="color:var(--ink)">whether mobile is in scope for October or November, and in what form</strong> — responsive web, inside Teams, or native — because it changes the component approach from the start rather than at the end.</p>
+  </div>
+</div>
+
+<footer>
+  Central Reporting — roadmap across front end, back end and data · 11 August 2026 · draft for completion by stream owners.
+  Consolidated from the hackathon front-end, UX and data problem statements; the end-to-end architecture design; the hackathon summary of 6 August; the Central Reporting MVP roadmap; and a review of the current codebases.
+  Private and confidential — internal use only.
+</footer>
+
+</div>
+<script>
+(function(){
+  var b=document.documentElement, t=document.getElementById('t');
+  function set(m){ b.setAttribute('data-theme',m); t.textContent = m==='dark' ? 'Light mode' : 'Dark mode'; }
+  set(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  t.addEventListener('click', function(){ set(b.getAttribute('data-theme')==='dark' ? 'light' : 'dark'); });
+})();
+</script>
+</body>
+</html>
